@@ -3,6 +3,8 @@ import SwiftUI
 struct MainTabView: View {
     @Bindable var viewModel: OnboardingViewModel
     @State private var selectedTab = 3
+    // Feed is temporarily disabled; flip to true to bring the tab back.
+    private let feedEnabled = false
     
     // Haptic engine
     private let impactMed = UIImpactFeedbackGenerator(style: .medium)
@@ -12,9 +14,11 @@ struct MainTabView: View {
             
             // Main Content Area
             ZStack {
-                FeedView(viewModel: viewModel)
-                    .opacity(selectedTab == 0 ? 1 : 0)
-                    .allowsHitTesting(selectedTab == 0)
+                if feedEnabled {
+                    FeedView(viewModel: viewModel)
+                        .opacity(selectedTab == 0 ? 1 : 0)
+                        .allowsHitTesting(selectedTab == 0)
+                }
                     
                 ProgramView(viewModel: viewModel)
                     .opacity(selectedTab == 1 ? 1 : 0)
@@ -40,8 +44,10 @@ struct MainTabView: View {
                 Divider().background(Theme.cardBackground)
                 
                 HStack {
-                    TabBarItem(icon: "list.bullet", title: "Feed", isSelected: selectedTab == 0) {
-                        switchToTab(0)
+                    if feedEnabled {
+                        TabBarItem(icon: "list.bullet", title: "Feed", isSelected: selectedTab == 0) {
+                            switchToTab(0)
+                        }
                     }
                     TabBarItem(icon: "list.clipboard", title: "Program", isSelected: selectedTab == 1) {
                         switchToTab(1)
